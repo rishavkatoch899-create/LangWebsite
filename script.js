@@ -77,7 +77,7 @@
     swim.className = 'jelly-swim';
     const copy = layer.cloneNode(true);
     copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));  // its <use>s still point at the hero's paths
-    swim.innerHTML = '<div class="jelly-head-glow"></div><img class="jelly-bell" src="assets/jelly-bell.webp" width="480" height="320" alt="">';
+    swim.innerHTML = '<img class="jelly-bell" src="assets/jelly-bell.webp" width="480" height="320" alt=""><div class="jelly-head-glow"></div>';
     swim.prepend(copy);
     stage.appendChild(swim);
   }

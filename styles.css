@@ -182,15 +182,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* the heartbeat light: wide, blurred strokes, only seen where the travelling bands are */
-.tentacle-beat use { stroke: #d7c2ff; stroke-width: 7; }
+.tentacle-beat use { stroke: #efe4ff; stroke-width: 8; }
 .tentacle-beat {
   opacity: 0;
-  filter: blur(4px) drop-shadow(0 0 14px rgba(150, 110, 255, .9));
+  filter: blur(3px) drop-shadow(0 0 16px rgba(170, 130, 255, 1)) drop-shadow(0 0 30px rgba(130, 90, 255, .8));
   /* two soft bands, 240px apart: the lower one leads */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 520px, rgba(0,0,0,.75) 660px, transparent 790px,
-                                      transparent 800px, #000 900px, transparent 1040px);
-          mask-image: linear-gradient(to bottom, transparent 520px, rgba(0,0,0,.75) 660px, transparent 790px,
-                                      transparent 800px, #000 900px, transparent 1040px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 470px, rgba(0,0,0,.8) 660px, transparent 790px,
+                                      transparent 800px, #000 900px, transparent 1080px);
+          mask-image: linear-gradient(to bottom, transparent 470px, rgba(0,0,0,.8) 660px, transparent 790px,
+                                      transparent 800px, #000 900px, transparent 1080px);
   -webkit-mask-size: 100% 1200px;   mask-size: 100% 1200px;
   -webkit-mask-repeat: no-repeat;   mask-repeat: no-repeat;
 }
@@ -214,8 +214,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   left: 418px; top: 2420px;
   width: 500px; height: 380px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(200, 150, 255, .75), rgba(120, 80, 255, .35) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(210, 170, 255, .8), rgba(130, 90, 255, .4) 55%, transparent);
   filter: blur(30px);
+  mix-blend-mode: screen;          /* lights the bell up rather than covering it */
   opacity: 0;
   pointer-events: none;
 }
@@ -243,11 +244,11 @@ html.swim .deep-stage .jelly-body { animation: trail var(--beat) infinite; }
   100%    { transform: translateY(0) scale(1, 1); }
 }
 @keyframes head-glow {
-  0%, 70% { opacity: .12; transform: translateY(0); }
-  75%     { opacity: 1;   transform: translateY(10px); }
-  78%     { opacity: .55; }
-  81%     { opacity: .85; transform: translateY(14px); }
-  100%    { opacity: .12; transform: translateY(0); }
+  0%, 70% { opacity: .1;  transform: translateY(0); }
+  75%     { opacity: .9;  transform: translateY(10px); }
+  78%     { opacity: .45; }
+  81%     { opacity: .75; transform: translateY(14px); }
+  100%    { opacity: .1;  transform: translateY(0); }
 }
 @keyframes trail {                     /* follows the bell's push a moment late, and softer */
   0%, 76% { transform: translateY(0); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
