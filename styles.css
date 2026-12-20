@@ -172,17 +172,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* a pulse is three dashes stacked: a wide faint halo, a mid glow and a bright core,
    lined up at the front so the halo trails behind like a comet tail */
-.tentacles .pulse path {
-  stroke-dasharray: var(--len) 3;
-  animation: pulse-down var(--d) linear var(--delay) infinite;
-}
-.tentacles .halo { --len: .16; stroke: #8f6bff; stroke-width: 9; opacity: .35; filter: blur(4px); }
-.tentacles .mid  { --len: .09; stroke: #d6b8ff; stroke-width: 3.5; opacity: .75; filter: blur(1.5px); }
-.tentacles .core { --len: .045; stroke: #ffffff; stroke-width: 1.6; }
-@keyframes pulse-down {
-  from { stroke-dashoffset: var(--len); }
-  to   { stroke-dashoffset: calc(var(--len) - 1.2); }
-}
+.tentacles .pulse path { animation: var(--d) linear var(--delay) infinite; }
+.tentacles .pulse .halo { stroke: #8f6bff; stroke-width: 9; opacity: .35; filter: blur(4px);
+                   stroke-dasharray: .16 3; animation-name: pulse-halo; }
+.tentacles .pulse .mid  { stroke: #d6b8ff; stroke-width: 3.5; opacity: .75; filter: blur(1.5px);
+                   stroke-dasharray: .09 3; animation-name: pulse-mid; }
+.tentacles .pulse .core { stroke: #ffffff; stroke-width: 1.6;
+                   stroke-dasharray: .045 3; animation-name: pulse-core; }
+/* each layer starts with its dash just above the tentacle's top and ends past its bottom;
+   the start offset equals the dash length, so the three fronts move together */
+@keyframes pulse-halo { from { stroke-dashoffset: .16; }  to { stroke-dashoffset: -1.04; } }
+@keyframes pulse-mid  { from { stroke-dashoffset: .09; }  to { stroke-dashoffset: -1.11; } }
+@keyframes pulse-core { from { stroke-dashoffset: .045; } to { stroke-dashoffset: -1.155; } }
 
 @media (prefers-reduced-motion: reduce) {
   .tentacles .glow { animation: none; opacity: .55; }
