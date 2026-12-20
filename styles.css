@@ -24,6 +24,7 @@ body {
   color: var(--ink);
   font: 400 16px/1.4 var(--font);
   overflow-x: clip;
+  position: relative;          /* holds the page-wide jellyfish, so it's clipped at the screen edges */
 }
 
 img { display: block; }
@@ -97,7 +98,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero {
   position: relative;
   overflow: hidden;
-  isolation: isolate;
   margin-top: -70px;          /* the design's background runs under the nav */
   padding: 290px 24px 73px;   /* heading starts 290px from the top of the page */
 }
@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   inset: 0 auto 0 50%;
   width: 1440px;
   transform: translateX(-50%);
-  z-index: -1;
+  z-index: 0;                 /* under the jellyfish (z-index 1); the hero's text sits above both */
   pointer-events: none;
 }
 .layer { position: absolute; max-width: none; }
@@ -121,7 +121,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: rgba(83, 63, 255, .18);
   filter: blur(321.6px);
 }
-.jellyfish    { left: 288.5px; top: 0; width: 768px; height: 960px; }
 .sparkles     { left: 3px;     top: 0; width: 1438px; height: 1095px; }
 .sparkles-top { left: 763px;   top: 98px; width: 678px; height: 221px; }
 .icon-a { left: 546.6px; top: 74.2px; }
@@ -133,7 +132,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Dark wash from the Figma frame "Frame 2121455295" */
 .shade {
   position: absolute;
-  inset: 43px 0 0;
+  inset: 43px min(0px, calc(720px - 50vw)) 0;   /* reaches the screen edges on screens wider than 1440px */
   background: linear-gradient(180deg,
     rgba(25, 22, 47, .9)   2.87%,
     rgba(25, 22, 47, .292) 21.32%,
@@ -141,119 +140,76 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     rgba(25, 22, 47, .9)   100%);
 }
 
-/* ---------- Jellyfish: glowing tentacles, heartbeat and swimming ----------
-   One rhythm, every 2.8s, shared by everything below:
-     0-72%   two soft bands of light travel down every tentacle (a "lub" and a "dub")
-     72-82%  the lead band reaches the bell: the bell squeezes (about 0.3s) and the
-             jellyfish pushes a little further down, the way its bell points
-     82-100% the bell relaxes at half the speed and the jellyfish glides back
-   The tentacles and the upper body follow the bell a moment late.
-   The hero holds the top of the jellyfish; script.js copies the tentacle layer into the
-   section below and adds the bell (.jelly-swim), then turns all of this on together
-   with html.swim, so both halves stay in step. */
+/* ---------- The jellyfish ----------
+   One layer for the whole page (.jelly, z-index 1): above the hero's background art,
+   below all text. script.js sets where it sits so the bell lands just above
+   "The platform", and stretches the tentacles to reach the top of the page:
+     --dy  how far the arms, bell and glow move from their place in the image
+     --k   how much the tentacles stretch, --t-top where they start, --jelly-h the layer height
+   Motions, each on its own clock so it never feels like one loop:
+     light    two soft bands flow down every tentacle to the head (2.8s, script.js)
+     heart    the head glows twice as the light arrives, and the bell gives a small squeeze
+     ripple   the tentacles sway and ripple outward from the bell (SVG filter, 3.6s and 10.7s waves)
+     breath   the bell slowly swells and settles (7.4s)
+     sway     the frilly arms lean gently from side to side (6.6s) */
 
-:root { --beat: 2.8s; }
-
-.tentacle-layer {
+.jelly {
   position: absolute;
-  left: 0; top: 0;
-  width: 1440px; height: 2340px;
-  /* fade in under the nav and out where the tentacles meet the bell */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
-          mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
-}
-/* In the hero the layer sits above the dark wash, so it fades to 10% over the hero's last
-   320px; the section below starts with a 90% wash that clears over 320px, so the glow
-   comes back up there and nothing steps at the join. script.js sets --hero-h. */
-.hero .tentacle-layer {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 47px, #000 152px,
-                      #000 calc(var(--hero-h, 941px) - 320px), rgba(0,0,0,.1) var(--hero-h, 941px));
-          mask-image: linear-gradient(to bottom, transparent 47px, #000 152px,
-                      #000 calc(var(--hero-h, 941px) - 320px), rgba(0,0,0,.1) var(--hero-h, 941px));
-}
-.tentacle-layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.tentacle-layer use { fill: none; stroke-linecap: round; }
-
-/* the tentacles' own glow, breathing slowly */
-.tentacle-lines use { stroke: #b69cff; stroke-width: 1.6; }
-.tentacle-lines {
-  filter: drop-shadow(0 0 4px rgba(160, 120, 255, .9)) drop-shadow(0 0 12px rgba(120, 90, 255, .6));
-  opacity: .6;
-}
-
-/* the heartbeat light: wide, blurred strokes, only seen where the travelling bands are */
-.tentacle-beat use { stroke: #efe4ff; stroke-width: 8; }
-.tentacle-beat {
-  opacity: 0;
-  filter: blur(3px) drop-shadow(0 0 16px rgba(170, 130, 255, 1)) drop-shadow(0 0 30px rgba(130, 90, 255, .8));
-  /* two soft bands, 240px apart: the lower one leads */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 470px, rgba(0,0,0,.8) 660px, transparent 790px,
-                                      transparent 800px, #000 900px, transparent 1080px);
-          mask-image: linear-gradient(to bottom, transparent 470px, rgba(0,0,0,.8) 660px, transparent 790px,
-                                      transparent 800px, #000 900px, transparent 1080px);
-  -webkit-mask-size: 100% 1200px;   mask-size: 100% 1200px;
-  -webkit-mask-repeat: no-repeat;   mask-repeat: no-repeat;
-}
-
-/* the bell and its glow, in Figma page coordinates inside the section below the hero */
-.jelly-swim {
-  position: absolute;
-  left: 0;
-  top: calc(var(--jelly-top, -208px) - 700px);   /* Figma y 0 */
-  width: 1440px; height: 2822px;
-}
-.jelly-bell {
-  position: absolute;
-  left: 428.5px; top: 2455px;
-  width: 480px; height: 320px;
-  max-width: none;
-  transform-origin: 50% 12%;        /* the rim */
-}
-.jelly-head-glow {
-  position: absolute;
-  left: 418px; top: 2420px;
-  width: 500px; height: 380px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(210, 170, 255, .8), rgba(130, 90, 255, .4) 55%, transparent);
-  filter: blur(30px);
-  mix-blend-mode: screen;          /* lights the bell up rather than covering it */
-  opacity: 0;
+  left: 50%; top: 0;
+  width: 1440px;
+  height: var(--jelly-h, 3100px);
+  transform: translateX(-50%);
+  z-index: 1;
   pointer-events: none;
+  /* the tentacle tips fade in under the nav */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40px, #000 170px);
+          mask-image: linear-gradient(to bottom, transparent 40px, #000 170px);
 }
-/* the body image stops at the bell's rim, where the separate bell takes over */
-.deep-stage .jelly-body {
-  -webkit-mask-image: linear-gradient(to bottom, #000 1755px, transparent 1800px);
-          mask-image: linear-gradient(to bottom, #000 1755px, transparent 1800px);
-}
+.hero-content, .stats, .deep, .platform { position: relative; z-index: 2; }
 
-/* ---- motion, only with html.swim (left off when reduced motion is on) ---- */
-html.swim .tentacle-beat { opacity: 1; animation: beat-band var(--beat) linear infinite; }
-html.swim .jelly-bell { animation: bell-squeeze var(--beat) infinite; }
-html.swim .jelly-head-glow { animation: head-glow var(--beat) infinite; }
-html.swim .hero .jellyfish,
-html.swim .tentacle-layer,
-html.swim .deep-stage .jelly-body { animation: trail var(--beat) infinite; }
+.jelly-tentacles {
+  position: absolute;
+  left: 288.5px; top: var(--t-top, 51px);
+  width: 767px; height: calc(2706px * var(--k, 1));
+}
+.jelly-tentacles img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.jt-base { opacity: .85; }
+.jt-lit {
+  opacity: 0;
+  /* two soft bands of light, the lower one leads ("lub", "dub") */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.7) 150px, transparent 290px,
+                                      transparent 320px, #000 470px, transparent 640px);
+          mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.7) 150px, transparent 290px,
+                                      transparent 320px, #000 470px, transparent 640px);
+  -webkit-mask-size: 100% 700px;  mask-size: 100% 700px;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 -700px; mask-position: 0 -700px;
+}
+html.swim .jt-lit { opacity: 1; }
 
-@keyframes beat-band {                 /* the lead band's middle goes from above the page to the bell */
-  from { -webkit-mask-position: 0 -1050px; mask-position: 0 -1050px; }
-  to   { -webkit-mask-position: 0 2620px;  mask-position: 0 2620px; }
+.jelly-arms, .jelly-bell, .jelly-head-glow { position: absolute; max-width: none; }
+.jelly-arms { left: 427.5px; top: calc(2068px + var(--dy, 0px)); width: 480px; height: 679px; transform-origin: 50% 100%; }
+.jelly-bell { left: 427.5px; top: calc(2723px + var(--dy, 0px)); width: 480px; height: 295px; transform-origin: 50% 8%; }
+.jelly-head-glow {
+  left: 397.5px; top: calc(2600px + var(--dy, 0px));
+  width: 540px; height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(225, 190, 255, .75), rgba(150, 110, 255, .35) 55%, rgba(120, 90, 255, 0));
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  opacity: .12;
 }
-@keyframes bell-squeeze {
-  0%, 72% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  82%     { transform: translateY(14px) scale(.9, 1.05); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
-  100%    { transform: translateY(0) scale(1, 1); }
+.jelly-fx { position: absolute; width: 0; height: 0; }
+
+html.swim .jelly-arms { animation: arms-sway 6.6s ease-in-out infinite; }
+html.swim .jelly-bell { animation: bell-breath 7.4s ease-in-out infinite; }
+@keyframes arms-sway {
+  0%, 100% { rotate: -1.1deg; }
+  50%      { rotate: 1.3deg; }
 }
-@keyframes head-glow {
-  0%, 70% { opacity: .1;  transform: translateY(0); }
-  75%     { opacity: .9;  transform: translateY(10px); }
-  78%     { opacity: .45; }
-  81%     { opacity: .75; transform: translateY(14px); }
-  100%    { opacity: .1;  transform: translateY(0); }
-}
-@keyframes trail {                     /* follows the bell's push a moment late, and softer */
-  0%, 76% { transform: translateY(0); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
-  90%     { transform: translateY(9px); animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
-  100%    { transform: translateY(0); }
+@keyframes bell-breath {
+  0%, 100% { scale: 1 1; }
+  50%      { scale: 1.025 .985; }
 }
 
 /* ---------- Falling AI tool icons ----------
