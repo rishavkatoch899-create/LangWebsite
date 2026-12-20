@@ -65,3 +65,16 @@
   start();
   reduce.addEventListener('change', start);
 }
+
+// Tentacle pulses: swap each <use> in the pulses for a real copy of its path, because
+// browsers don't apply pathLength through <use>, and the dash sizes depend on it.
+{
+  document.querySelectorAll('.tentacles .pulses use').forEach((use) => {
+    const src = document.querySelector(use.getAttribute('href'));
+    if (!src) return;
+    const path = src.cloneNode();
+    path.removeAttribute('id');
+    path.setAttribute('class', use.getAttribute('class'));
+    use.replaceWith(path);
+  });
+}

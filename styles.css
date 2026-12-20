@@ -154,7 +154,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
           mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
 }
-.tentacles use { fill: none; stroke-linecap: round; }
+.tentacles use,
+.tentacles path { fill: none; stroke-linecap: round; }
 
 /* soft light along the whole tentacle */
 .tentacles .glow {
@@ -171,7 +172,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* a pulse is three dashes stacked: a wide faint halo, a mid glow and a bright core,
    lined up at the front so the halo trails behind like a comet tail */
-.tentacles .pulse use {
+.tentacles .pulse path {
   stroke-dasharray: var(--len) 3;
   animation: pulse-down var(--d) linear var(--delay) infinite;
 }
