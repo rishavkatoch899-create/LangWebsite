@@ -82,6 +82,13 @@
     stage.appendChild(swim);
   }
 
+  const hero = document.querySelector('.hero');
+  const setHeroH = () => hero && hero.style.setProperty('--hero-h', `${hero.offsetHeight}px`);
+  setHeroH();
+  addEventListener('resize', setHeroH);
+  addEventListener('load', setHeroH);
+  document.fonts?.ready.then(setHeroH);
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const setSwim = () => document.documentElement.classList.toggle('swim', !reduce.matches);
   requestAnimationFrame(setSwim);

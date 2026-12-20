@@ -162,6 +162,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
 }
+/* In the hero the layer sits above the dark wash, so it fades to 10% over the hero's last
+   320px; the section below starts with a 90% wash that clears over 320px, so the glow
+   comes back up there and nothing steps at the join. script.js sets --hero-h. */
+.hero .tentacle-layer {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 47px, #000 152px,
+                      #000 calc(var(--hero-h, 941px) - 320px), rgba(0,0,0,.1) var(--hero-h, 941px));
+          mask-image: linear-gradient(to bottom, transparent 47px, #000 152px,
+                      #000 calc(var(--hero-h, 941px) - 320px), rgba(0,0,0,.1) var(--hero-h, 941px));
+}
 .tentacle-layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .tentacle-layer use { fill: none; stroke-linecap: round; }
 
@@ -169,7 +178,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tentacle-lines use { stroke: #b69cff; stroke-width: 1.6; }
 .tentacle-lines {
   filter: drop-shadow(0 0 4px rgba(160, 120, 255, .9)) drop-shadow(0 0 12px rgba(120, 90, 255, .6));
-  opacity: .55;
+  opacity: .6;
 }
 
 /* the heartbeat light: wide, blurred strokes, only seen where the travelling bands are */
