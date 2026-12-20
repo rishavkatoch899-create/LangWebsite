@@ -263,6 +263,7 @@ h1 {
   .nav { padding: 0 16px; }
   .logo span { font-size: 18px; }
   .hero { padding: 250px 16px 64px; }
+  .rain { height: 170px; }          /* fade out before the heading, which starts higher here */
   .hero-sub { padding: 0; font-size: 16px; }
   .hero-actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; }
   .stats { column-gap: 32px; margin-top: 88px; }
