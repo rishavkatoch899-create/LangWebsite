@@ -35,9 +35,10 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 65%, transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 65%, transparent 100%);
 }
-.threats .section-head { max-width: 683px; }
-.threats .eyebrow { color: var(--lilac); }
-.threats .lede { font-size: 18px; color: var(--ink-dim); }
+.threats { --ink-dim: rgba(255, 255, 255, .9); }
+.threats .section-head { position: relative; max-width: 683px; }
+.threats .eyebrow { font-size: 14px; color: var(--lilac); }
+.threats .lede { font-size: 18px; line-height: 1.55; color: var(--ink-dim); }
 
 .drop { position: absolute; left: calc(50% - 471px); top: 343px; }
 
@@ -50,11 +51,13 @@
   list-style: none;
 }
 .risk { position: absolute; width: 410px; }
+.risk::before { --shade-inset: -20px -28px; }
+.threats .section-head::before { --shade: .58; --shade-inset: -44px -48px -28px; }
 .risk:nth-child(1) { left: 58.6%;  top: 0; }
 .risk:nth-child(2) { left: 9.93%;  top: 111px; }
 .risk:nth-child(3) { left: 45.27%; top: 325px; }
 .risk h3 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; color: #fff; }
-.risk p { margin: 16px 0 0; font-size: 15px; line-height: 1.2; color: var(--ink-dim); }
+.risk p { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink-dim); }
 
 /* Meet LangProtect */
 .meet {
@@ -62,13 +65,14 @@
   padding: 78px 52px 0;
 }
 .meet-inner { max-width: 1336px; margin: 0 auto; }
-.meet-quote { max-width: 940px; margin: 0; font-size: clamp(24px, 1.4vw + 12px, 32px); font-weight: 500; line-height: 1.2; color: #f8edff; }
+.meet-quote { position: relative; max-width: 940px; margin: 0; font-size: clamp(24px, 1.4vw + 12px, 32px); font-weight: 500; line-height: 1.2; color: #f8edff; }
 .meet-quote b { font-weight: inherit; color: #fff; }
-.meet-quote span { color: #afa5ff; }
-.meet-row { display: flex; justify-content: space-between; gap: 32px; margin-top: 115px; }
-.meet-label { margin: 0; font: 300 20px/1.2 var(--mono); color: #fff; white-space: nowrap; }
+.meet-quote span { color: #c3bcff; }
+.meet-row::before { --shade: .6; }
+.meet-row { position: relative; display: flex; justify-content: space-between; gap: 32px; margin-top: 115px; }
+.meet-label { margin: 0; font: 400 20px/1.2 var(--mono); color: #fff; white-space: nowrap; }
 .meet-text { max-width: 850px; margin: 0; font-size: clamp(26px, 2.2vw + 8px, 40px); font-weight: 400; line-height: 1.2; color: var(--lilac); }
-.meet-text span { color: rgba(219, 169, 255, .45); }
+.meet-text span { color: rgba(219, 169, 255, .66); }
 
 /* ---------- The platform: three shields ---------- */
 
@@ -109,7 +113,8 @@
   .threats { height: auto; padding: 73px 0 160px; }
   .drop { display: none; }
   .risks { display: grid; gap: 48px; width: auto; max-width: 560px; height: auto; margin-top: 96px; padding: 0 24px; }
-  .risk { position: static; width: auto; }
+  .risk { position: relative; width: auto; }
+  .risk:nth-child(n) { left: auto; top: auto; }
 
   .meet { height: auto; padding: 78px 32px 360px; }
   .meet-row { flex-direction: column; gap: 24px; margin-top: 80px; }
@@ -126,10 +131,10 @@
 
 @media (max-width: 600px) {
   .threats { padding: 56px 0 120px; }
-  .threats .lede { font-size: 16px; }
   .risk h3 { font-size: 22px; }
   .meet { padding: 56px 16px 300px; }
-  .meet-label { font-size: 16px; }
+  .meet-label { font-size: 18px; }
+  .meet-quote::before, .meet-row::before { --shade: .62; --shade-inset: -24px -16px; }
   .layer-card { height: 380px; }
   .layer-text { max-width: 240px; gap: 12px; }
   .layer-text strong { font-size: 20px; }

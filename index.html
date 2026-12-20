@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LangProtect hero section</title>
+  <title>LangProtect: Everyone's adopting AI. We keep it under control.</title>
   <meta name="claude:search" content="The first fold of the LangProtect home page rebuilt in HTML and CSS: a dark purple hero with a top navigation bar, a large centered heading, two call-to-action buttons, floating AI tool icons and a row of four statistics. It is a landing page hero section for an AI security product.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=18">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300&display=swap">
-  <link rel="stylesheet" href="sections.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400&display=swap">
+  <link rel="stylesheet" href="sections.css?v=7">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="nav">
     <a class="logo" href="#" aria-label="LangProtect home">
@@ -49,6 +50,7 @@
     <img class="jelly-still" src="assets/jelly-gl/jelly.webp?v=2" alt="">
   </div>
 
+  <main id="main">
   <section class="hero">
     <!-- Decorative layers, laid out on the 1440px Figma canvas and kept centered -->
     <div class="hero-stage" aria-hidden="true">
@@ -74,7 +76,7 @@
       </div>
     </div>
 
-    <ul class="stats">
+    <ul class="stats" aria-label="LangProtect in numbers">
       <li><strong>120,000+</strong><span>Prompts Injection Blocked</span></li>
       <li><strong>92%</strong><span>Sensitive Data Protected</span></li>
       <li><strong>5200+</strong><span>AI Tools Monitored</span></li>
@@ -165,6 +167,8 @@
       <p class="lede">Whether your employees are using AI, your developers are building it or your agents are acting autonomously, secure each environment with controls designed for its unique risks.</p>
     </div>
   </section>
+
+  </main>
 
   <script src="script.js?v=15"></script>
 </body>
