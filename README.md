@@ -18,7 +18,7 @@ npm run deploy     # builds and copies the static site to the repository root
 
 Then commit and push `main`. GitHub Pages picks it up in a minute or two.
 
-The previous plain HTML version is kept in git as the tag `v1-static`.
+The previous plain HTML version is kept on the branch `v1-static`.
 
 ## Notes
 
