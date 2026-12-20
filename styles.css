@@ -141,6 +141,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     rgba(25, 22, 47, .9)   100%);
 }
 
+/* ---------- Light pulses on the jellyfish tentacles ----------
+   Each path follows one tentacle from bottom to top. A short bright dash travels
+   along it; pathLength="1" lets the dash sizes below work as fractions of the line. */
+
+.pulses {
+  position: absolute;
+  left: 0; top: 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px rgba(190, 150, 255, .9));
+}
+.pulses path {
+  fill: none;
+  stroke: #eadcff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: .06 2;
+  stroke-dashoffset: .06;
+  animation: pulse-up var(--d) linear var(--delay) infinite;
+}
+@keyframes pulse-up {
+  from { stroke-dashoffset: .06; }
+  to   { stroke-dashoffset: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulses { display: none; }
+}
+
 /* ---------- Falling AI tool icons ----------
    A slow, endless fall from under the nav, fading out just above the heading.
    Each icon gets its own position, size, speed and spin from script.js. */
