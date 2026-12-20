@@ -18,17 +18,18 @@
 // Falling AI tool icons in the hero, in the style of a slow snowfall.
 // To add a tool, put its image in assets/ and add it to ICONS.
 {
+  // [image, size in px]. The images are 1x exports, so icons never draw bigger than this.
   const ICONS = [
-    'assets/icon-copilot.png',
-    'assets/icon-1.png',
-    'assets/icon-deepseek.png',
-    'assets/icon-2.png',
-    'assets/icon-3.png',
+    ['assets/icon-copilot.png', 66],
+    ['assets/icon-1.png', 66],
+    ['assets/icon-deepseek.png', 54],
+    ['assets/icon-2.png', 42],
+    ['assets/icon-3.png', 33],
   ];
   const COLUMNS = 18;           // one falling icon per column across the 1440px canvas
   const CANVAS = 1440;
   const SPEED = [13, 20];       // seconds for one fall (lower = faster)
-  const SIZE = [40, 62];        // icon size in px
+  const SCALE = [0.75, 1];      // each icon draws at 75-100% of its size
 
   const hero = document.querySelector('.hero');
   const rain = document.querySelector('.rain');
@@ -42,10 +43,11 @@
     const col = CANVAS / COLUMNS;
     for (let i = 0; i < COLUMNS; i++) {
       const img = new Image();
-      img.src = ICONS[(i * 2) % ICONS.length];   // spread the tools so neighbours differ
+      const [src, base] = ICONS[(i * 2) % ICONS.length];   // spread the tools so neighbours differ
+      img.src = src;
       img.alt = '';
       const dur = rand(...SPEED);
-      const size = Math.round(rand(...SIZE));
+      const size = Math.round(base * rand(...SCALE));
       img.style.cssText = [
         `--x:${(i * col + rand(0, col - size)).toFixed(0)}px`,
         `--size:${size}px`,
