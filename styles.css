@@ -149,7 +149,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: absolute;
   left: 0; top: 0;
   overflow: visible;
+  opacity: .8;
   filter: drop-shadow(0 0 3px rgba(190, 150, 255, .9));
+  /* sits above the dark wash so the pulses read clearly; fades out under the nav and at the bottom */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 6%, #000 18%, #000 88%, transparent 98%);
+          mask-image: linear-gradient(to bottom, transparent 6%, #000 18%, #000 88%, transparent 98%);
 }
 .pulses path {
   fill: none;
