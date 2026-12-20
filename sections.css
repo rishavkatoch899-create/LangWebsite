@@ -54,8 +54,8 @@
 .threats::after {           /* picks up the hero's dark wash (90% at its bottom edge) and fades it out, so the tentacles carry on without a seam */
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 320px;
+  inset: -2px 0 auto;       /* overlaps the join by 2px so no undimmed row shows between the hero and here */
+  height: 322px;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(25, 22, 47, .9) 0%, rgba(25, 22, 47, .55) 45%, rgba(25, 22, 47, 0) 100%);
