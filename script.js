@@ -130,19 +130,23 @@
     // the lead band's middle reaches the rim at ARRIVE, the second band follows 300px behind
     const lead = -250 + (rimY + 250) * (phase / ARRIVE);
     const trail = lead - 300;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, SRC_W + 40, H);
-    const srcRow = ROW / k;
-    for (let y = 0; y < H; y += ROW) {
-      const dx = still ? 0 : shift(rimY - y, t, sinceSqueeze, amp);
+    // rows are whole device pixels, so they meet exactly with no gaps or overlaps
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const rowsDev = ROW * Math.ceil(dpr);
+    const srcRow = rowsDev / (dpr * k);
+    for (let yd = 0; yd < canvas.height; yd += rowsDev) {
+      const y = yd / dpr;
+      const dx = still ? 0 : shift(rimY - y, t, sinceSqueeze, amp) * dpr;
       const sy = y / k;
+      const x = 20 * dpr + dx, w = SRC_W * dpr;
       ctx.globalAlpha = .85;
-      ctx.drawImage(base, 0, sy, SRC_W, srcRow, 20 + dx, y, SRC_W, ROW + .5);
+      ctx.drawImage(base, 0, sy, SRC_W, srcRow, x, yd, w, rowsDev);
       if (!still) {
         const a = Math.max(band(y, lead, 80), .7 * band(y, trail, 70));
         if (a > .02) {
           ctx.globalAlpha = a;
-          ctx.drawImage(lit, 0, sy, SRC_W, srcRow, 20 + dx, y, SRC_W, ROW + .5);
+          ctx.drawImage(lit, 0, sy, SRC_W, srcRow, x, yd, w, rowsDev);
         }
       }
     }
