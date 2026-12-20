@@ -141,35 +141,51 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     rgba(25, 22, 47, .9)   100%);
 }
 
-/* ---------- Light pulses on the jellyfish tentacles ----------
-   Each path follows one tentacle from bottom to top. A short bright dash travels
-   along it; pathLength="1" lets the dash sizes below work as fractions of the line. */
+/* ---------- Glowing jellyfish tentacles ----------
+   Every tentacle glows softly and breathes; comet-like pulses travel down them.
+   The paths are in index.html (svg.tentacles), traced from jellyfish-tendrils.png and
+   drawn top to bottom. pathLength="1" makes the dash sizes below fractions of a tentacle. */
 
-.pulses {
+.tentacles {
   position: absolute;
   left: 0; top: 0;
   overflow: visible;
-  opacity: .8;
-  filter: drop-shadow(0 0 3px rgba(190, 150, 255, .9));
-  /* sits above the dark wash so the pulses read clearly; fades out under the nav and at the bottom */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 6%, #000 18%, #000 88%, transparent 98%);
-          mask-image: linear-gradient(to bottom, transparent 6%, #000 18%, #000 88%, transparent 98%);
+  /* fade out under the nav and towards the stats row */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
+          mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
 }
-.pulses path {
-  fill: none;
-  stroke: #eadcff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: .06 2;
-  stroke-dashoffset: .06;
-  animation: pulse-up var(--d) linear var(--delay) infinite;
+.tentacles use { fill: none; stroke-linecap: round; }
+
+/* soft light along the whole tentacle */
+.tentacles .glow {
+  stroke: #b69cff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px rgba(160, 120, 255, .9)) drop-shadow(0 0 12px rgba(120, 90, 255, .6));
+  will-change: opacity;
+  animation: breathe 5s ease-in-out infinite alternate;
 }
-@keyframes pulse-up {
-  from { stroke-dashoffset: .06; }
-  to   { stroke-dashoffset: -1; }
+@keyframes breathe {
+  from { opacity: .35; }
+  to   { opacity: .7; }
 }
+
+/* a pulse is three dashes stacked: a wide faint halo, a mid glow and a bright core,
+   lined up at the front so the halo trails behind like a comet tail */
+.tentacles .pulse use {
+  stroke-dasharray: var(--len) 3;
+  animation: pulse-down var(--d) linear var(--delay) infinite;
+}
+.tentacles .halo { --len: .16; stroke: #8f6bff; stroke-width: 9; opacity: .35; filter: blur(4px); }
+.tentacles .mid  { --len: .09; stroke: #d6b8ff; stroke-width: 3.5; opacity: .75; filter: blur(1.5px); }
+.tentacles .core { --len: .045; stroke: #ffffff; stroke-width: 1.6; }
+@keyframes pulse-down {
+  from { stroke-dashoffset: var(--len); }
+  to   { stroke-dashoffset: calc(var(--len) - 1.2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pulses { display: none; }
+  .tentacles .glow { animation: none; opacity: .55; }
+  .tentacles .pulses { display: none; }
 }
 
 /* ---------- Falling AI tool icons ----------
