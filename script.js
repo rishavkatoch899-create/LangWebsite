@@ -206,7 +206,7 @@
     col = mix(col, evenCol * base.a, strand);
     // the halo around every strand, violet like the live site
     vec3 violet = vec3(0.56, 0.44, 1.0);
-    col += steady * violet * gt.r * 0.4;
+    col += steady * violet * gt.r * 0.72;                // more violet glow on the strands
 
     // One pulse per cycle. Each tentacle sets off from the top at its own moment;
     // later starters travel faster, so every light reaches the head together.
@@ -224,7 +224,7 @@
     band *= 1.0 - 0.92 * smoothstep(0.16, 0.5, lum);      // the wide arms never wash out
     band *= uMotion;
     vec3 tint = vec3(0.86, 0.80, 1.0);
-    col += band * (evenCol * base.a * 0.6 + violet * gt.r * 0.5);   // soft violet, never white
+    col += band * (evenCol * base.a * 0.6 + violet * gt.r * 0.7);   // soft violet, never white
 
     // Heartbeat on the head.
     float head = smoothstep(0.84, 0.905, src.y);
@@ -352,10 +352,10 @@
   };
 
   Promise.all([
-    loadTex(0, 'assets/jelly-gl/jelly.webp?v=2'),
-    loadTex(1, 'assets/jelly-gl/glow-s.webp?v=2'),
-    loadTex(2, 'assets/jelly-gl/glow-l.webp?v=2'),
-    loadTex(3, 'assets/jelly-gl/glow-t.webp?v=2'),
+    loadTex(0, 'assets/jelly-gl/jelly.webp?v=3'),
+    loadTex(1, 'assets/jelly-gl/glow-s.webp?v=3'),
+    loadTex(2, 'assets/jelly-gl/glow-l.webp?v=3'),
+    loadTex(3, 'assets/jelly-gl/glow-t.webp?v=3'),
   ]).then(() => {
     ready = true;
     place();
