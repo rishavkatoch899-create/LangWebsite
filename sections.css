@@ -19,7 +19,10 @@
 
 /* ---------- Deep: attack surface + Meet LangProtect, over the lower jellyfish ---------- */
 
-.deep { position: relative; isolation: isolate; }
+/* min-height (set by sections.js) keeps the jellyfish bell inside this block on narrow screens,
+   where the text is shorter than the jellyfish; the Meet section grows to fill it. */
+.deep { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: var(--deep-min, 0); }
+.deep > .meet { flex: 1 0 auto; }
 
 .deep-stage {
   position: absolute;

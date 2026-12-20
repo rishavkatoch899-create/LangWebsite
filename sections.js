@@ -5,10 +5,13 @@
 {
   const deep = document.querySelector('.deep');
   const START = 700;
+  const BELL_BOTTOM = 2080;   // bottom of the bell, in px from the top of jellyfish-body.webp
 
   function align() {
     const top = deep.getBoundingClientRect().top + scrollY;
-    deep.style.setProperty('--jelly-top', `${Math.round(START - top)}px`);
+    const jellyTop = Math.round(START - top);
+    deep.style.setProperty('--jelly-top', `${jellyTop}px`);
+    deep.style.setProperty('--deep-min', `${jellyTop + BELL_BOTTOM}px`);
   }
 
   align();
