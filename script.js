@@ -72,11 +72,15 @@
 // and the bell's bottom is at 3003. Styles are in styles.css ("The jellyfish").
 {
   const jelly = document.querySelector('.jelly');
-  const tent = jelly && jelly.querySelector('.jelly-tentacles');
-  const fx = jelly && jelly.querySelector('.jelly-fx');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const RIM = 2735, TOP = 51, BELL_BOTTOM = 3003, BEAT = 2800;
-  let tentH = 2706, rampEnd = 2684;
+  const RIM = 2735, TOP = 51, BELL_BOTTOM = 3003, SRC_H = 2706, SRC_W = 767;
+  const BEAT = 2800, ARRIVE = .72;          // the light reaches the head at 72% of each beat
+  const canvas = jelly && jelly.querySelector('.jt-canvas');
+  const ctx = canvas && canvas.getContext('2d');
+  const base = new Image(), lit = new Image();
+  base.src = 'assets/jelly/tentacles.webp';
+  lit.src = 'assets/jelly/tentacles-lit.webp';
+  let k = 1, H = SRC_H, rimY = RIM - TOP, dpr = 1, t0 = 0, beat = [], visible = true;
 
   const place = () => {
     const mark = document.querySelector('.platform .eyebrow');
@@ -84,87 +88,104 @@
     const bellBottom = mark.getBoundingClientRect().top + scrollY - 12;
     const dy = bellBottom - BELL_BOTTOM;
     const rim = RIM + dy;
-    const k = Math.max(.6, (rim - 45) / (RIM - TOP));
-    const top = rim - (RIM - TOP) * k;
-    tentH = 2706 * k; rampEnd = (RIM - TOP) * k;
+    k = Math.max(.6, (rim - 45) / (RIM - TOP));
+    H = SRC_H * k; rimY = (RIM - TOP) * k;
     const s = jelly.style;
     s.setProperty('--dy', `${dy}px`);
     s.setProperty('--k', k.toFixed(4));
-    s.setProperty('--t-top', `${top}px`);
+    s.setProperty('--t-top', `${rim - rimY}px`);
     s.setProperty('--jelly-h', `${Math.ceil(bellBottom + 60)}px`);
-    buildRipple();
-    startBeat();
-  };
-
-  // Ripple: an SVG displacement filter. Two waves of different length travel up the tentacles
-  // away from the bell, averaged, then faded to nothing at the bell so the tentacles stay attached.
-  const wave = (len, h) => {
-    let stops = '';
-    for (let i = 0; i <= 16; i++) {
-      const r = Math.round(127.5 + 127.5 * Math.sin(i / 16 * Math.PI * 2));
-      stops += `<stop offset="${i / 16}" stop-color="rgb(${r},128,128)"/>`;
+    if (canvas) {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round((SRC_W + 40) * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.cssText = `position:absolute;left:-20px;top:0;width:${SRC_W + 40}px;height:${H}px`;
     }
-    return 'data:image/svg+xml,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="${h}" preserveAspectRatio="none">` +
-      `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${len}" spreadMethod="repeat">${stops}</linearGradient>` +
-      `<rect width="10" height="${h}" fill="url(#g)"/></svg>`);
-  };
-  const ramp = (h, end) => 'data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="${h}" preserveAspectRatio="none">` +
-    `<linearGradient id="r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${end}">` +
-    `<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#bbb"/><stop offset="1" stop-color="#000"/></linearGradient>` +
-    `<rect width="10" height="${h}" fill="url(#r)"/></svg>`);
-  const buildRipple = () => {
-    if (!fx || reduce.matches) { if (tent) tent.style.filter = ''; return; }
-    const W = 827, H = Math.ceil(tentH + 20), A = 380, B = 1150;
-    const img = (id, href, h) => `<feImage result="${id}" href="${href}" x="0" y="0" width="${W}" height="${h}" preserveAspectRatio="none"/>`;
-    fx.innerHTML =
-      `<filter id="jelly-ripple" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-30" y="-10" width="${W}" height="${H}" color-interpolation-filters="sRGB">` +
-      img('w1i', wave(A, H + A), H + A) +
-      `<feOffset in="w1i" result="w1" dy="0"><animate attributeName="dy" from="0" to="-${A}" dur="3.6s" repeatCount="indefinite"/></feOffset>` +
-      img('w2i', wave(B, H + B), H + B) +
-      `<feOffset in="w2i" result="w2" dy="0"><animate attributeName="dy" from="0" to="-${B}" dur="10.7s" repeatCount="indefinite"/></feOffset>` +
-      `<feComposite in="w1" in2="w2" operator="arithmetic" k2=".5" k3=".5" result="w"/>` +
-      img('rp', ramp(H, rampEnd), H) +
-      `<feComposite in="w" in2="rp" operator="arithmetic" k1="1" k3="-.5" k4=".5" result="map"/>` +
-      `<feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G">` +
-      `<animate attributeName="scale" values="16;30;20;16" dur="9.7s" repeatCount="indefinite"/></feDisplacementMap>` +
-      `</filter>`;
-    tent.style.filter = 'url(#jelly-ripple)';
+    startBeat();
+    draw(performance.now());
   };
 
-  // Light and heartbeat: the bands reach the bell at 72% of each beat; the head glows twice
-  // and the bell gives a small squeeze as they arrive. All share one start time.
-  let beat = [];
+  // The tentacles, drawn in 2px rows, each row shifted sideways a little. The shift is zero at
+  // the bell (so the tentacles stay attached) and grows toward the tips. Two slow waves travel
+  // up the tentacles all the time; each squeeze of the bell sends one more ripple after them.
+  const ROW = 2;
+  const shift = (u, t, sinceSqueeze, amp) => {
+    const r = Math.min(1, Math.pow(Math.max(u, 0) / rimY, .8) * 1.15);
+    let x = amp * 6 * Math.sin(2 * Math.PI * (u / 380 - t / 3.6)) +
+            7 * Math.sin(2 * Math.PI * (u / 1150 - t / 10.7) + 1.3);
+    const front = sinceSqueeze * 650;             // the squeeze ripple moves up at 650px a second
+    const d = (u - front) / 170;
+    x += 9 * Math.exp(-d * d) * Math.exp(-sinceSqueeze / 2.2) * Math.sin(2 * Math.PI * (u / 260 - t / 1.4));
+    return x * r;
+  };
+  const band = (y, center, w) => { const d = (y - center) / w; return Math.exp(-d * d); };
+  const draw = (now) => {
+    if (!ctx || !base.complete || !lit.complete || !base.naturalWidth) return;
+    const still = reduce.matches;
+    const t = (now - t0) / 1000;
+    const phase = ((now - t0) % BEAT + BEAT) % BEAT / BEAT;
+    // time since the last squeeze, which comes just after the light arrives
+    const sinceSqueeze = ((phase - ARRIVE - .02 + 1) % 1) * BEAT / 1000;
+    const amp = 1 + .5 * Math.sin(2 * Math.PI * t / 9.7);
+    // the lead band's middle reaches the rim at ARRIVE, the second band follows 300px behind
+    const lead = -250 + (rimY + 250) * (phase / ARRIVE);
+    const trail = lead - 300;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, SRC_W + 40, H);
+    const srcRow = ROW / k;
+    for (let y = 0; y < H; y += ROW) {
+      const dx = still ? 0 : shift(rimY - y, t, sinceSqueeze, amp);
+      const sy = y / k;
+      ctx.globalAlpha = .85;
+      ctx.drawImage(base, 0, sy, SRC_W, srcRow, 20 + dx, y, SRC_W, ROW + .5);
+      if (!still) {
+        const a = Math.max(band(y, lead, 80), .7 * band(y, trail, 70));
+        if (a > .02) {
+          ctx.globalAlpha = a;
+          ctx.drawImage(lit, 0, sy, SRC_W, srcRow, 20 + dx, y, SRC_W, ROW + .5);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    jelly.classList.add('live');
+  };
+  let last = 0;
+  const loop = (now) => {
+    if (!reduce.matches && visible && now - last > 30) { last = now; draw(now); }
+    if (!reduce.matches) requestAnimationFrame(loop);
+  };
+  if ('IntersectionObserver' in window && canvas) {
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  }
+
+  // The head glows twice and the bell gives a small squeeze as the light arrives,
+  // on the same clock as the canvas.
   const startBeat = () => {
     beat.forEach((a) => a.cancel()); beat = [];
     if (!jelly || reduce.matches) return;
-    const lit = jelly.querySelector('.jt-lit');
     const glow = jelly.querySelector('.jelly-head-glow');
     const bell = jelly.querySelector('.jelly-bell');
     const opts = { duration: BEAT, iterations: Infinity };
-    const p = (y) => ({ maskPosition: `0 ${y}px`, webkitMaskPosition: `0 ${y}px` });
-    const arrive = tentH - 22 - 470;   // the lead band's middle at the rim
-    beat.push(lit.animate([
-      { ...p(-700), offset: 0 }, { ...p(arrive), offset: .72 }, { ...p(tentH + 60), offset: 1 }
-    ], { ...opts, easing: 'linear' }));
     beat.push(glow.animate([
-      { opacity: .12, offset: 0 }, { opacity: .12, offset: .66 }, { opacity: .95, offset: .73 },
-      { opacity: .4, offset: .78 }, { opacity: .8, offset: .83 }, { opacity: .12, offset: 1 }
+      { opacity: .1, offset: 0 }, { opacity: .1, offset: .67 }, { opacity: .85, offset: .74 },
+      { opacity: .35, offset: .79 }, { opacity: .7, offset: .84 }, { opacity: .1, offset: 1 }
     ], { ...opts, easing: 'ease-out' }));
     beat.push(bell.animate([
-      { transform: 'none', offset: 0 }, { transform: 'none', offset: .71 },
-      { transform: 'scale(.955, 1.02)', offset: .79, easing: 'cubic-bezier(.3,0,.4,1)' },
+      { transform: 'none', offset: 0 }, { transform: 'none', offset: .72 },
+      { transform: 'scale(.955, 1.02)', offset: .8, easing: 'cubic-bezier(.3,0,.4,1)' },
       { transform: 'none', offset: 1 }
     ], opts));
-    const t = document.timeline.currentTime;
-    beat.forEach((a) => { a.startTime = t; });
+    beat.forEach((a) => { a.startTime = t0; });
   };
 
   const setSwim = () => {
     document.documentElement.classList.toggle('swim', !reduce.matches);
+    t0 = document.timeline.currentTime || performance.now();
     place();
+    if (!reduce.matches) requestAnimationFrame(loop);
   };
+  base.decode?.().catch(() => {}).finally?.(() => draw(performance.now()));
+  lit.decode?.().catch(() => {});
   requestAnimationFrame(setSwim);
   reduce.addEventListener('change', setSwim);
   let timer;

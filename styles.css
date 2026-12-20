@@ -147,9 +147,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
      --dy  how far the arms, bell and glow move from their place in the image
      --k   how much the tentacles stretch, --t-top where they start, --jelly-h the layer height
    Motions, each on its own clock so it never feels like one loop:
-     light    two soft bands flow down every tentacle to the head (2.8s, script.js)
+     light    two soft bands flow down every tentacle to the head (2.8s)
      heart    the head glows twice as the light arrives, and the bell gives a small squeeze
-     ripple   the tentacles sway and ripple outward from the bell (SVG filter, 3.6s and 10.7s waves)
+     ripple   the tentacles sway in two slow waves (3.6s, 10.7s) and each squeeze sends a ripple
+              up them; script.js draws the tentacles on a canvas for this, row by row
      breath   the bell slowly swells and settles (7.4s)
      sway     the frilly arms lean gently from side to side (6.6s) */
 
@@ -174,18 +175,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .jelly-tentacles img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .jt-base { opacity: .85; }
-.jt-lit {
-  opacity: 0;
-  /* two soft bands of light, the lower one leads ("lub", "dub") */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.7) 150px, transparent 290px,
-                                      transparent 320px, #000 470px, transparent 640px);
-          mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.7) 150px, transparent 290px,
-                                      transparent 320px, #000 470px, transparent 640px);
-  -webkit-mask-size: 100% 700px;  mask-size: 100% 700px;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 0 -700px; mask-position: 0 -700px;
-}
-html.swim .jt-lit { opacity: 1; }
+.jt-canvas { display: none; }
+/* once script.js draws the moving tentacles, the canvas takes over from the still picture */
+.jelly.live .jt-base { display: none; }
+.jelly.live .jt-canvas { display: block; }
 
 .jelly-arms, .jelly-bell, .jelly-head-glow { position: absolute; max-width: none; }
 .jelly-arms { left: 427.5px; top: calc(2068px + var(--dy, 0px)); width: 480px; height: 679px; transform-origin: 50% 100%; }
@@ -196,10 +189,8 @@ html.swim .jt-lit { opacity: 1; }
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(225, 190, 255, .75), rgba(150, 110, 255, .35) 55%, rgba(120, 90, 255, 0));
   filter: blur(26px);
-  mix-blend-mode: screen;
-  opacity: .12;
+  opacity: .1;
 }
-.jelly-fx { position: absolute; width: 0; height: 0; }
 
 html.swim .jelly-arms { animation: arms-sway 6.6s ease-in-out infinite; }
 html.swim .jelly-bell { animation: bell-breath 7.4s ease-in-out infinite; }
