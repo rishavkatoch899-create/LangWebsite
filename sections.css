@@ -1,8 +1,8 @@
 /* LangProtect home page: every section below the hero.
    Uses the colors, font and buttons set up in styles.css.
    Values come from the Figma file "Home Page", frame "Desktop - 103" (1440px wide).
-   The jellyfish carries on from the hero: jellyfish-body.webp is the same Figma image,
-   cut from where the hero ends (y 941) down to the bell. */
+   The jellyfish is one layer for the whole page and lives in styles.css and script.js;
+   these sections keep their backgrounds clear so it shows through. */
 
 :root {
   --ink-dim: rgba(255, 255, 255, .8);
@@ -17,25 +17,9 @@
 .section-head p { margin: 0; line-height: 1.2; }
 .section-head .lede { text-wrap: pretty; }
 
-/* ---------- Deep: attack surface + Meet LangProtect, over the lower jellyfish ---------- */
+/* ---------- Attack surface + Meet LangProtect ---------- */
 
-/* min-height (set by sections.js) keeps the jellyfish bell inside this block on narrow screens,
-   where the text is shorter than the jellyfish; the Meet section grows to fill it. */
-.deep { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: var(--deep-min, 0); }
-.deep > .meet { flex: 1 0 auto; }
-
-.deep-stage {
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: 1440px;
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  clip-path: inset(0 0 -400px 0);   /* hide the rows that belong to the hero, let the bell hang below */
-}
-/* The image starts at Figma y 700, inside the hero. sections.js sets --jelly-top so its rows
-   line up with the hero's copy of the jellyfish whatever height the hero renders at. */
-.jelly-body { position: absolute; left: 289px; top: var(--jelly-top, -208px); width: 768px; height: 2122px; max-width: none; }
+.deep { position: relative; }
 
 /* Attack surface */
 .threats { position: relative; height: 1110px; padding-top: 73px; }
@@ -50,15 +34,6 @@
   /* fade the panel out at the top and bottom so the page reads as one continuous background */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 65%, transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 65%, transparent 100%);
-}
-.threats::after {           /* picks up the hero's dark wash (90% at its bottom edge) and fades it out, so the tentacles carry on without a seam */
-  content: "";
-  position: absolute;
-  inset: -2px 0 auto;       /* overlaps the join by 2px so no undimmed row shows between the hero and here */
-  height: 322px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(25, 22, 47, .9) 0%, rgba(25, 22, 47, .55) 45%, rgba(25, 22, 47, 0) 100%);
 }
 .threats .section-head { max-width: 683px; }
 .threats .eyebrow { color: var(--lilac); }
@@ -85,13 +60,6 @@
 .meet {
   height: 770px;
   padding: 78px 52px 0;
-  /* Figma's wash over the jellyfish, eased in from clear at the top instead of starting at 90%,
-     so there's no line where this section begins */
-  background: linear-gradient(180deg,
-    rgba(25, 22, 47, 0)    0%,
-    rgba(25, 22, 47, .59)  21.32%,
-    rgba(25, 22, 47, .895) 45.33%,
-    rgba(25, 22, 47, .5)   100%);
 }
 .meet-inner { max-width: 1336px; margin: 0 auto; }
 .meet-quote { max-width: 940px; margin: 0; font-size: clamp(24px, 1.4vw + 12px, 32px); font-weight: 500; line-height: 1.2; color: #f8edff; }
@@ -104,7 +72,7 @@
 
 /* ---------- The platform: three shields ---------- */
 
-.platform { position: relative; z-index: 1; margin-top: -53px; }   /* the heading sits just under the jellyfish bell */
+.platform { position: relative; margin-top: -53px; }   /* the heading sits just under the jellyfish bell, as in Figma */
 .platform .section-head { max-width: 599px; }
 .platform .eyebrow { color: #fff; }
 .platform .lede { font-size: 16px; color: #fff; }
