@@ -141,6 +141,36 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     rgba(25, 22, 47, .9)   100%);
 }
 
+/* ---------- Falling AI tool icons ----------
+   A slow, endless fall from under the nav, fading out just above the heading.
+   Each icon gets its own position, size, speed and spin from script.js. */
+
+.rain {
+  position: absolute;
+  inset: 70px 0 auto;
+  height: 225px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+.rain img {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: .9;
+  will-change: transform;
+  animation: fall var(--dur) linear var(--delay) infinite;
+}
+@keyframes fall {
+  from { transform: translate3d(0, -90px, 0) rotate(var(--r0)); }
+  to   { transform: translate3d(var(--drift), 245px, 0) rotate(var(--r1)); }
+}
+
+/* While the icons fall, hide the static ones */
+.hero.raining .float { display: none; }
+
 .hero-content {
   display: flex;
   flex-direction: column;
