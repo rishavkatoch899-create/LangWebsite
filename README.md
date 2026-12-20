@@ -13,6 +13,6 @@ No build step. Open `index.html` in a browser, or run any static server, such as
 
 ## Notes
 
-- Font: BDO Grotesk from Google Fonts.
+- Font: the design uses BDO Grotesk, which is not on Google Fonts. Add its font files with an @font-face rule; until then the page uses Inter Tight.
 - The icons and logo in `assets/` are 1x exports. Swap in SVG or 2x exports from Figma for sharper images on high-resolution screens.
 - The Product, Solutions and Resources dropdowns don't have menus yet.

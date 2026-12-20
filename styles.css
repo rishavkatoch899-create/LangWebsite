@@ -1,4 +1,6 @@
 /* LangProtect hero section
+   Font: the design uses BDO Grotesk, which is not on Google Fonts. Until its files are added
+   (as an @font-face rule), the page falls back to Inter Tight, the closest free match.
    Values come from the Figma file "Home Page", frame "Desktop - 103" (1440px wide). */
 
 :root {
@@ -10,7 +12,7 @@
   --accent: #533dff;      /* primary buttons */
   --stat: #dba9ff;        /* stats row */
   --radius: 12px;
-  --font: "BDO Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "BDO Grotesk", "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 
@@ -154,7 +156,6 @@ h1 {
   font-weight: 500;
   line-height: 1.2;
   color: #fff;
-  text-wrap: balance;
 }
 
 .hero-sub {
