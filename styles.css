@@ -166,7 +166,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero-content, .stats, .deep, .platform { position: relative; z-index: 2; }
 
 .jelly-gl, .jelly-still { position: absolute; display: block; max-width: none; }
-.jelly-still { display: none; opacity: .9; }
+.jelly-still { display: none; opacity: .9; filter: drop-shadow(0 0 6px rgba(140, 110, 255, .55)); }
 .jelly.no-gl .jelly-still { display: block; }
 .jelly.no-gl .jelly-gl { display: none; }
 

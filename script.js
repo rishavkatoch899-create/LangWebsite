@@ -326,7 +326,7 @@
     const top = jelly.getBoundingClientRect().top;           // canvas top relative to the screen
     let y0 = 0, y1 = H;
     if (!whole && !reduce.matches) {
-      const m = innerHeight * .5;
+      const m = innerHeight;                                  // a screen of margin above and below
       y0 = Math.max(0, -top - m); y1 = Math.min(H, -top + innerHeight + m);
       if (y1 <= y0) return;                                   // jellyfish off screen
     }
@@ -367,6 +367,8 @@
     document.fonts?.ready.then(place);
     reduce.addEventListener('change', setRunning);
     document.addEventListener('visibilitychange', setRunning);
+    // draw newly revealed parts straight away when the page jumps (keyboard, links)
+    addEventListener('scroll', () => { if (running) draw(performance.now()); }, { passive: true });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; fallback(); });
   }).catch(fallback);
   if (still) { const s0 = () => { const mark = document.querySelector('.platform .eyebrow'); if (mark && !ready) { const bb = mark.getBoundingClientRect().top + scrollY - 12; jelly.style.setProperty('--jelly-h', `${Math.ceil(bb + 60)}px`); still.style.cssText = `left:${IMG_X}px;top:${bb - BELL_BOTTOM}px;width:${IMG_W}px;height:${IMG_H}px`; } }; s0(); addEventListener('load', s0); }
