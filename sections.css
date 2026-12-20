@@ -12,9 +12,10 @@
 
 /* Shared type */
 .eyebrow { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: 0; }
-.h2 { margin: 0; font-size: clamp(28px, 2.2vw + 10px, 40px); font-weight: 500; line-height: 1.2; color: #fff; }
+.h2 { margin: 0; text-wrap: balance; font-size: clamp(28px, 2.2vw + 10px, 40px); font-weight: 500; line-height: 1.2; color: #fff; }
 .section-head { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 0 auto; padding: 0 24px; text-align: center; }
 .section-head p { margin: 0; line-height: 1.2; }
+.section-head .lede { text-wrap: pretty; }
 
 /* ---------- Deep: attack surface + Meet LangProtect, over the lower jellyfish ---------- */
 
@@ -29,7 +30,9 @@
   pointer-events: none;
   overflow: hidden;
 }
-.jelly-body { position: absolute; left: 289px; top: 0; width: 768px; height: 1881px; max-width: none; }
+/* The image starts at Figma y 700, inside the hero. sections.js sets --jelly-top so its rows
+   line up with the hero's copy of the jellyfish whatever height the hero renders at. */
+.jelly-body { position: absolute; left: 289px; top: var(--jelly-top, -208px); width: 768px; height: 2122px; max-width: none; }
 
 /* Attack surface */
 .threats { position: relative; height: 1110px; padding-top: 73px; }
@@ -44,7 +47,7 @@
 }
 .threats .section-head { max-width: 683px; }
 .threats .eyebrow { color: var(--lilac); }
-.threats .section-head p { font-size: 18px; color: var(--ink-dim); }
+.threats .lede { font-size: 18px; color: var(--ink-dim); }
 
 .drop { position: absolute; left: calc(50% - 471px); top: 343px; }
 
@@ -87,7 +90,7 @@
 .platform { position: relative; z-index: 1; margin-top: -53px; }   /* the heading sits just under the jellyfish bell */
 .platform .section-head { max-width: 599px; }
 .platform .eyebrow { color: #fff; }
-.platform .section-head p { font-size: 16px; color: #fff; }
+.platform .lede { font-size: 16px; color: #fff; }
 
 .shields { position: relative; width: 905px; height: 857px; margin: 48px auto 0; }
 .layer-card { position: absolute; display: grid; place-items: center; }
@@ -97,7 +100,7 @@
 .card-protection { left: 461px; top: 402px; width: 444px; height: 455px; }
 
 .layer-text { position: relative; display: flex; flex-direction: column; align-items: center; gap: 17px; max-width: 290px; text-align: center; }
-.card-visibility .layer-text { margin-top: 60px; }
+.card-visibility .layer-text { margin-top: 90px; }
 .layer-text h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.2; color: var(--lilac); }
 .layer-text strong { font-size: 24px; font-weight: 400; line-height: 1.2; color: #fff; }
 .layer-text p { margin: 0; font-size: 16px; line-height: 1.2; color: var(--ink-dim); }
@@ -113,7 +116,7 @@
 .layers { padding: 120px 0 160px; }
 .layers .section-head { max-width: 599px; gap: 14px; }
 .layers .eyebrow { color: var(--accent); }
-.layers .h2 + p { margin-top: 2px; font-size: 16px; color: var(--ink-dim); }
+.layers .lede { margin-top: 2px; font-size: 16px; color: var(--ink-dim); }
 
 /* ---------- Tablet ---------- */
 
@@ -138,7 +141,7 @@
 
 @media (max-width: 600px) {
   .threats { padding: 56px 0 120px; }
-  .threats .section-head p { font-size: 16px; }
+  .threats .lede { font-size: 16px; }
   .risk h3 { font-size: 22px; }
   .meet { padding: 56px 16px 300px; }
   .meet-label { font-size: 16px; }
