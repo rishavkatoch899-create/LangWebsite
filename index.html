@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300&display=swap">
   <link rel="stylesheet" href="sections.css?v=6">
 </head>
@@ -42,16 +42,11 @@
   </header>
 
   <!-- The jellyfish: one layer for the whole page, from under the nav down to the bell above
-       "The platform". Drawn from one image, so the tentacles run unbroken into the bell.
+       "The platform". One WebGL shader draws the whole artwork, so the tentacles never break.
        script.js places it and runs its motions; styles are in styles.css ("The jellyfish"). -->
   <div class="jelly" aria-hidden="true">
-    <div class="jelly-tentacles">
-      <img class="jt-base" src="assets/jelly/tentacles.webp" width="767" height="2706" alt="">
-      <canvas class="jt-canvas"></canvas>
-    </div>
-    <img class="jelly-arms" src="assets/jelly/arms.webp" width="480" height="679" alt="">
-    <img class="jelly-bell" src="assets/jelly/bell.webp" width="480" height="295" alt="">
-    <div class="jelly-head-glow"></div>
+    <canvas class="jelly-gl"></canvas>
+    <img class="jelly-still" src="assets/jelly-gl/jelly.webp" alt="">
   </div>
 
   <section class="hero">
@@ -171,6 +166,6 @@
     </div>
   </section>
 
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>

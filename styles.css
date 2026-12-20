@@ -142,17 +142,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- The jellyfish ----------
    One layer for the whole page (.jelly, z-index 1): above the hero's background art,
-   below all text. script.js sets where it sits so the bell lands just above
-   "The platform", and stretches the tentacles to reach the top of the page:
-     --dy  how far the arms, bell and glow move from their place in the image
-     --k   how much the tentacles stretch, --t-top where they start, --jelly-h the layer height
-   Motions, each on its own clock so it never feels like one loop:
-     light    two soft bands flow down every tentacle to the head (2.8s)
-     heart    the head glows twice as the light arrives, and the bell gives a small squeeze
-     ripple   the tentacles sway in two slow waves (3.6s, 10.7s) and each squeeze sends a ripple
-              up them; script.js draws the tentacles on a canvas for this, row by row
-     breath   the bell slowly swells and settles (7.4s)
-     sway     the frilly arms lean gently from side to side (6.6s) */
+   below all text. script.js sets its height (--jelly-h) so the bell lands just above
+   "The platform", and draws the whole jellyfish on one WebGL canvas (.jelly-gl):
+     sway     the tentacles sway in slow waves; the frilly arms drift on their own
+     breath   the bell slowly swells and settles
+     light    a soft violet light flows down every tentacle; the strands set off at different
+              moments and all reach the head together, every 8s
+     heart    the bell squeezes in just before the light arrives, then the head glows once, gently
+   With reduced motion it is one still frame. Without WebGL, the still picture shows instead. */
 
 .jelly {
   position: absolute;
@@ -168,40 +165,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .hero-content, .stats, .deep, .platform { position: relative; z-index: 2; }
 
-.jelly-tentacles {
-  position: absolute;
-  left: 288.5px; top: var(--t-top, 51px);
-  width: 767px; height: calc(2706px * var(--k, 1));
-}
-.jelly-tentacles img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.jt-base { opacity: .85; }
-.jt-canvas { display: none; }
-/* once script.js draws the moving tentacles, the canvas takes over from the still picture */
-.jelly.live .jt-base { display: none; }
-.jelly.live .jt-canvas { display: block; }
-
-.jelly-arms, .jelly-bell, .jelly-head-glow { position: absolute; max-width: none; }
-.jelly-arms { left: 427.5px; top: calc(2068px + var(--dy, 0px)); width: 480px; height: 679px; transform-origin: 50% 100%; }
-.jelly-bell { left: 427.5px; top: calc(2723px + var(--dy, 0px)); width: 480px; height: 295px; transform-origin: 50% 8%; }
-.jelly-head-glow {
-  left: 397.5px; top: calc(2600px + var(--dy, 0px));
-  width: 540px; height: 440px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(225, 190, 255, .75), rgba(150, 110, 255, .35) 55%, rgba(120, 90, 255, 0));
-  filter: blur(26px);
-  opacity: .1;
-}
-
-html.swim .jelly-arms { animation: arms-sway 6.6s ease-in-out infinite; }
-html.swim .jelly-bell { animation: bell-breath 7.4s ease-in-out infinite; }
-@keyframes arms-sway {
-  0%, 100% { rotate: -1.1deg; }
-  50%      { rotate: 1.3deg; }
-}
-@keyframes bell-breath {
-  0%, 100% { scale: 1 1; }
-  50%      { scale: 1.025 .985; }
-}
+.jelly-gl, .jelly-still { position: absolute; display: block; max-width: none; }
+.jelly-still { display: none; opacity: .9; }
+.jelly.no-gl .jelly-still { display: block; }
+.jelly.no-gl .jelly-gl { display: none; }
 
 /* ---------- Falling AI tool icons ----------
    A slow, endless fall from under the nav, fading out just above the heading.
