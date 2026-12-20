@@ -352,10 +352,10 @@
   };
 
   Promise.all([
-    loadTex(0, 'assets/jelly-gl/jelly.webp'),
-    loadTex(1, 'assets/jelly-gl/glow-s.webp'),
-    loadTex(2, 'assets/jelly-gl/glow-l.webp'),
-    loadTex(3, 'assets/jelly-gl/glow-t.webp'),
+    loadTex(0, 'assets/jelly-gl/jelly.webp?v=2'),
+    loadTex(1, 'assets/jelly-gl/glow-s.webp?v=2'),
+    loadTex(2, 'assets/jelly-gl/glow-l.webp?v=2'),
+    loadTex(3, 'assets/jelly-gl/glow-t.webp?v=2'),
   ]).then(() => {
     ready = true;
     place();
