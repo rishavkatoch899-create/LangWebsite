@@ -157,17 +157,28 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tentacles use,
 .tentacles path { fill: none; stroke-linecap: round; }
 
-/* soft light along the whole tentacle */
+/* soft light along the whole tentacle: a wide, heavily blurred haze plus a thin,
+   slightly blurred line, so the glow fades into the background with no hard edge */
+.tentacles .glow-wide,
 .tentacles .glow {
-  stroke: #b69cff;
-  stroke-width: 1.6;
-  filter: drop-shadow(0 0 4px rgba(160, 120, 255, .9)) drop-shadow(0 0 12px rgba(120, 90, 255, .6));
   will-change: opacity;
   animation: breathe 5s ease-in-out infinite alternate;
 }
+.tentacles .glow-wide {
+  stroke: #7d5cff;
+  stroke-width: 14;
+  filter: blur(10px);
+  --lo: .22; --hi: .42;
+}
+.tentacles .glow {
+  stroke: #c3a8ff;
+  stroke-width: 2.4;
+  filter: blur(1.6px);
+  --lo: .3; --hi: .55;
+}
 @keyframes breathe {
-  from { opacity: .35; }
-  to   { opacity: .7; }
+  from { opacity: var(--lo); }
+  to   { opacity: var(--hi); }
 }
 
 /* a pulse is three dashes stacked: a wide faint halo, a mid glow and a bright core,
@@ -177,7 +188,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
                    stroke-dasharray: .16 3; animation-name: pulse-halo; }
 .tentacles .pulse .mid  { stroke: #d6b8ff; stroke-width: 3.5; opacity: .75; filter: blur(1.5px);
                    stroke-dasharray: .09 3; animation-name: pulse-mid; }
-.tentacles .pulse .core { stroke: #ffffff; stroke-width: 1.6;
+.tentacles .pulse .core { stroke: #ffffff; stroke-width: 2; filter: blur(.7px);
                    stroke-dasharray: .045 3; animation-name: pulse-core; }
 /* each layer starts with its dash just above the tentacle's top and ends past its bottom;
    the start offset equals the dash length, so the three fronts move together */
@@ -186,7 +197,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @keyframes pulse-core { from { stroke-dashoffset: .045; } to { stroke-dashoffset: -1.155; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tentacles .glow { animation: none; opacity: .55; }
+  .tentacles .glow-wide { animation: none; opacity: .32; }
+  .tentacles .glow { animation: none; opacity: .42; }
   .tentacles .pulses { display: none; }
 }
 
