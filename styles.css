@@ -141,65 +141,109 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     rgba(25, 22, 47, .9)   100%);
 }
 
-/* ---------- Glowing jellyfish tentacles ----------
-   Every tentacle glows softly and breathes; comet-like pulses travel down them.
-   The paths are in index.html (svg.tentacles), traced from jellyfish-tendrils.png and
-   drawn top to bottom. pathLength="1" makes the dash sizes below fractions of a tentacle. */
+/* ---------- Jellyfish: glowing tentacles, heartbeat and swimming ----------
+   One rhythm, every 2.8s, shared by everything below:
+     0-72%   two soft bands of light travel down every tentacle (a "lub" and a "dub")
+     72-82%  the lead band reaches the bell: the bell squeezes (about 0.3s) and the
+             jellyfish pushes a little further down, the way its bell points
+     82-100% the bell relaxes at half the speed and the jellyfish glides back
+   The tentacles and the upper body follow the bell a moment late.
+   The hero holds the top of the jellyfish; script.js copies the tentacle layer into the
+   section below and adds the bell (.jelly-swim), then turns all of this on together
+   with html.swim, so both halves stay in step. */
 
-.tentacles {
+:root { --beat: 2.8s; }
+
+.tentacle-layer {
   position: absolute;
   left: 0; top: 0;
-  overflow: visible;
-  /* fade out under the nav and towards the stats row */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
-          mask-image: linear-gradient(to bottom, transparent 5%, #000 16%, #000 86%, transparent 98%);
+  width: 1440px; height: 2340px;
+  /* fade in under the nav and out where the tentacles meet the bell */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 2%, #000 6.5%, #000 92%, transparent 100%);
 }
-.tentacles use,
-.tentacles path { fill: none; stroke-linecap: round; }
+.tentacle-layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.tentacle-layer use { fill: none; stroke-linecap: round; }
 
-/* soft light along the whole tentacle: a wide, heavily blurred haze plus a thin,
-   slightly blurred line, so the glow fades into the background with no hard edge */
-.tentacles .glow-wide,
-.tentacles .glow {
-  will-change: opacity;
-  animation: breathe 5s ease-in-out infinite alternate;
-}
-.tentacles .glow-wide {
-  stroke: #7d5cff;
-  stroke-width: 14;
-  filter: blur(10px);
-  --lo: .22; --hi: .42;
-}
-.tentacles .glow {
-  stroke: #c3a8ff;
-  stroke-width: 2.4;
-  filter: blur(1.6px);
-  --lo: .3; --hi: .55;
-}
-@keyframes breathe {
-  from { opacity: var(--lo); }
-  to   { opacity: var(--hi); }
+/* the tentacles' own glow, breathing slowly */
+.tentacle-lines use { stroke: #b69cff; stroke-width: 1.6; }
+.tentacle-lines {
+  filter: drop-shadow(0 0 4px rgba(160, 120, 255, .9)) drop-shadow(0 0 12px rgba(120, 90, 255, .6));
+  opacity: .55;
 }
 
-/* a pulse is three dashes stacked: a wide faint halo, a mid glow and a bright core,
-   lined up at the front so the halo trails behind like a comet tail */
-.tentacles .pulse path { animation: var(--d) linear var(--delay) infinite; }
-.tentacles .pulse .halo { stroke: #8f6bff; stroke-width: 9; opacity: .35; filter: blur(4px);
-                   stroke-dasharray: .16 3; animation-name: pulse-halo; }
-.tentacles .pulse .mid  { stroke: #d6b8ff; stroke-width: 3.5; opacity: .75; filter: blur(1.5px);
-                   stroke-dasharray: .09 3; animation-name: pulse-mid; }
-.tentacles .pulse .core { stroke: #ffffff; stroke-width: 2; filter: blur(.7px);
-                   stroke-dasharray: .045 3; animation-name: pulse-core; }
-/* each layer starts with its dash just above the tentacle's top and ends past its bottom;
-   the start offset equals the dash length, so the three fronts move together */
-@keyframes pulse-halo { from { stroke-dashoffset: .16; }  to { stroke-dashoffset: -1.04; } }
-@keyframes pulse-mid  { from { stroke-dashoffset: .09; }  to { stroke-dashoffset: -1.11; } }
-@keyframes pulse-core { from { stroke-dashoffset: .045; } to { stroke-dashoffset: -1.155; } }
+/* the heartbeat light: wide, blurred strokes, only seen where the travelling bands are */
+.tentacle-beat use { stroke: #d7c2ff; stroke-width: 7; }
+.tentacle-beat {
+  opacity: 0;
+  filter: blur(4px) drop-shadow(0 0 14px rgba(150, 110, 255, .9));
+  /* two soft bands, 240px apart: the lower one leads */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 520px, rgba(0,0,0,.75) 660px, transparent 790px,
+                                      transparent 800px, #000 900px, transparent 1040px);
+          mask-image: linear-gradient(to bottom, transparent 520px, rgba(0,0,0,.75) 660px, transparent 790px,
+                                      transparent 800px, #000 900px, transparent 1040px);
+  -webkit-mask-size: 100% 1200px;   mask-size: 100% 1200px;
+  -webkit-mask-repeat: no-repeat;   mask-repeat: no-repeat;
+}
 
-@media (prefers-reduced-motion: reduce) {
-  .tentacles .glow-wide { animation: none; opacity: .32; }
-  .tentacles .glow { animation: none; opacity: .42; }
-  .tentacles .pulses { display: none; }
+/* the bell and its glow, in Figma page coordinates inside the section below the hero */
+.jelly-swim {
+  position: absolute;
+  left: 0;
+  top: calc(var(--jelly-top, -208px) - 700px);   /* Figma y 0 */
+  width: 1440px; height: 2822px;
+}
+.jelly-bell {
+  position: absolute;
+  left: 428.5px; top: 2455px;
+  width: 480px; height: 320px;
+  max-width: none;
+  transform-origin: 50% 12%;        /* the rim */
+}
+.jelly-head-glow {
+  position: absolute;
+  left: 418px; top: 2420px;
+  width: 500px; height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(200, 150, 255, .75), rgba(120, 80, 255, .35) 55%, transparent);
+  filter: blur(30px);
+  opacity: 0;
+  pointer-events: none;
+}
+/* the body image stops at the bell's rim, where the separate bell takes over */
+.deep-stage .jelly-body {
+  -webkit-mask-image: linear-gradient(to bottom, #000 1755px, transparent 1800px);
+          mask-image: linear-gradient(to bottom, #000 1755px, transparent 1800px);
+}
+
+/* ---- motion, only with html.swim (left off when reduced motion is on) ---- */
+html.swim .tentacle-beat { opacity: 1; animation: beat-band var(--beat) linear infinite; }
+html.swim .jelly-bell { animation: bell-squeeze var(--beat) infinite; }
+html.swim .jelly-head-glow { animation: head-glow var(--beat) infinite; }
+html.swim .hero .jellyfish,
+html.swim .tentacle-layer,
+html.swim .deep-stage .jelly-body { animation: trail var(--beat) infinite; }
+
+@keyframes beat-band {                 /* the lead band's middle goes from above the page to the bell */
+  from { -webkit-mask-position: 0 -1050px; mask-position: 0 -1050px; }
+  to   { -webkit-mask-position: 0 2620px;  mask-position: 0 2620px; }
+}
+@keyframes bell-squeeze {
+  0%, 72% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  82%     { transform: translateY(14px) scale(.9, 1.05); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  100%    { transform: translateY(0) scale(1, 1); }
+}
+@keyframes head-glow {
+  0%, 70% { opacity: .12; transform: translateY(0); }
+  75%     { opacity: 1;   transform: translateY(10px); }
+  78%     { opacity: .55; }
+  81%     { opacity: .85; transform: translateY(14px); }
+  100%    { opacity: .12; transform: translateY(0); }
+}
+@keyframes trail {                     /* follows the bell's push a moment late, and softer */
+  0%, 76% { transform: translateY(0); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  90%     { transform: translateY(9px); animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
+  100%    { transform: translateY(0); }
 }
 
 /* ---------- Falling AI tool icons ----------

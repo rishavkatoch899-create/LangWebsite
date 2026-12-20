@@ -66,15 +66,24 @@
   reduce.addEventListener('change', start);
 }
 
-// Tentacle pulses: swap each <use> in the pulses for a real copy of its path, because
-// browsers don't apply pathLength through <use>, and the dash sizes depend on it.
+// Jellyfish: copy the tentacle layer into the section below the hero, add the bell and its
+// glow there, then start the swimming and the heartbeat together so both halves stay in step.
+// Styles and timing are in styles.css ("Jellyfish: glowing tentacles, heartbeat and swimming").
 {
-  document.querySelectorAll('.tentacles .pulses use').forEach((use) => {
-    const src = document.querySelector(use.getAttribute('href'));
-    if (!src) return;
-    const path = src.cloneNode();
-    path.removeAttribute('id');
-    path.setAttribute('class', use.getAttribute('class'));
-    use.replaceWith(path);
-  });
+  const layer = document.querySelector('.hero .tentacle-layer');
+  const stage = document.querySelector('.deep-stage');
+  if (layer && stage) {
+    const swim = document.createElement('div');
+    swim.className = 'jelly-swim';
+    const copy = layer.cloneNode(true);
+    copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));  // its <use>s still point at the hero's paths
+    swim.innerHTML = '<div class="jelly-head-glow"></div><img class="jelly-bell" src="assets/jelly-bell.webp" width="480" height="320" alt="">';
+    swim.prepend(copy);
+    stage.appendChild(swim);
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const setSwim = () => document.documentElement.classList.toggle('swim', !reduce.matches);
+  requestAnimationFrame(setSwim);
+  reduce.addEventListener('change', setSwim);
 }
