@@ -6,7 +6,8 @@ The LangProtect marketing site, built section by section from the Figma file "Ho
 
 - `index.html`: the page markup. So far it has the hero section (nav, heading, buttons, floating AI icons and the stats row).
 - `styles.css`: all styles. Colors and fonts are set as CSS variables at the top.
-- `script.js`: the mobile menu toggle.
+- `script.js`: the mobile menu toggle and the jellyfish.
+- `platform3d.js`: the platform section's 3D shield wheel. As you scroll, the three shields turn like a wheel, line up and the view flies through them to Guardia, Armor and Vector. It uses three.js, loaded only when the section comes near, from `assets/wheel/three-wheel.min.js` (a bundle of the parts used, built from `assets/wheel/three-entry.js` with `npx esbuild three-entry.js --bundle --minify --format=esm`). Without WebGL, or with reduced motion on, the section shows a plain layout instead.
 - `assets/`: images exported from Figma.
 
 No build step. Open `index.html` in a browser, or run any static server, such as `npx serve .`.
