@@ -53,6 +53,7 @@ function turnOff() {
   document.documentElement.classList.remove('wheel-3d');
   if (app) app.sleep();
   wheel.querySelectorAll('.product-inner').forEach(el => { el.style.opacity = ''; el.style.transform = ''; });
+  wheel.querySelectorAll('.product').forEach(el => { el.style.clipPath = ''; el._clip = false; });
 }
 
 if (wanted()) turnOn();
@@ -166,6 +167,7 @@ function build(T) {
   const RIM = isPhone ? 10 : 9;
   const R = 266;             // wheel radius: shield centre to wheel centre, from the Figma layout
   const D = 700;             // distance between shields once they line up
+  const APPROACH = 1.85 * D; // camera distance from the first shield when they line up
   const TEX = isPhone ? 2 : 3;
 
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -312,6 +314,15 @@ function build(T) {
   scene.add(tilt);
   const START_ANGLE = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];   // clockwise from the top
   const SPIN = (-4 * Math.PI) / 3;                                    // how far the wheel turns
+  // When the shields line up face-on, perspective makes the far ones shrink unevenly (the outer gap
+  // looks twice the inner one). Scale them so the gaps between the outlines look the same
+  // from where the camera is when they line up.
+  const lineScale = (() => {
+    const a = APPROACH, d = [a, a + D, a + 2 * D];
+    const look = d.map(x => 1 / x);
+    const want = [look[0], (look[0] + look[2]) / 2, look[2]];
+    return want.map((w, i) => w / look[i]);
+  })();
   const shields = START_ANGLE.map((a, i) => {
     const holder = new T.Group();
     const rim = new T.Mesh(rimGeo, rimMat);
@@ -407,10 +418,13 @@ function build(T) {
   // the camera's distance along the line of shields, by scroll position
   // while a product is on screen, its shield is just ahead of the camera, so its rim frames the text;
   // the camera then flies through that shield on the way to the next product
-  const AHEAD = 0.6 * D;
+  // while a product is centred on screen, the camera is just in front of its shield, close enough
+  // that the shield's opening covers the whole screen; before that, the product shows only
+  // through the opening (see productClip), so it comes out from behind the shield
+  const AHEAD = 0.28 * D;
   function cameraZ(s) {
     const p = plan;
-    const approach = 1.85 * D;
+    const approach = APPROACH;
     if (s <= p.lined) return lerp(startDist, approach, easeInOut(clamp01(s / p.lined)));
     const knots = [[p.lined, approach], [p.at[0], AHEAD], [p.at[1], -D + AHEAD], [p.at[2], -2 * D + AHEAD], [p.end, -2 * D - 1.15 * D]];
     for (let k = 0; k < knots.length - 1; k++) {
@@ -421,6 +435,31 @@ function build(T) {
       }
     }
     return knots.at(-1)[1];
+  }
+
+  // Each product sits behind its shield: until the camera reaches that shield, the product is cut
+  // to the shape of the shield's opening as seen on screen, so the shield's rim stays in front of it.
+  const innerLocal = inner.map(([x, y]) => [x - SHIELD_W / 2, SHIELD_H / 2 - y]).filter((_, k) => k % 3 === 0);
+  const vtmp = new T.Vector3();
+  const byOrder = [...shields].sort((a, b) => a.order - b.order);
+  function productClip(z) {
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+    panels.forEach((panel, i) => {
+      const sh = byOrder[i];
+      const shZ = sh.holder.getWorldPosition(vtmp).z;
+      if (z - shZ < 20) { if (panel._clip) { panel.style.clipPath = ''; panel._clip = false; } return; }
+      const r = panel.getBoundingClientRect();
+      const st = stage.getBoundingClientRect();
+      const pts = innerLocal.map(([x, y]) => {
+        vtmp.set(x, y, DEPTH / 2).applyMatrix4(sh.holder.matrixWorld).project(camera);
+        const sx = st.left + (vtmp.x + 1) / 2 * w, sy = st.top + (1 - vtmp.y) / 2 * h;
+        return `${(sx - r.left).toFixed(1)}px ${(sy - r.top).toFixed(1)}px`;
+      });
+      panel.style.clipPath = `polygon(${pts.join(',')})`;
+      panel._clip = true;
+    });
   }
 
   let shown = 0;        // scroll position the picture shows (eases toward the real one)
@@ -447,6 +486,8 @@ function build(T) {
       const r = R * (1 - line);
       sh.holder.position.set(Math.sin(sh.a) * r, Math.cos(sh.a) * r, -(sh.order - 1) * D * deep);
       sh.holder.rotation.z = lerp(sh.startTurn, sh.endTurn, line);
+      const ls = lerp(1, lineScale[sh.order], line);
+      sh.holder.scale.set(ls, ls, 1);
       const label = 1 - smooth(0.02, 0.3, e);        // labels fade as the wheel starts to turn
       sh.faceMat.opacity = lerp(0.0, 1, label) * 0.999 + 0.001;
       sh.faceMat.visible = sh.faceMat.opacity > 0.01;
@@ -469,6 +510,8 @@ function build(T) {
     specks.rotation.z = time * 0.00003;
     coreMat.opacity = smooth(0.1 * D, -1.5 * D, z) * (0.85 + 0.15 * Math.sin(time * 0.0016));
     for (const sh of shields) sh.glowMat.opacity = 0.9 - 0.35 * inside;
+
+    productClip(z);
 
     // product panels: come up out of the dark as they reach the middle of the screen
     const vh = p.vh;
